@@ -1,241 +1,128 @@
-<h1 align="center">TravelBrain</h1>
+# TravelBrain
 
-<p align="center">
-  <img src="https://img.shields.io/badge/status-in%20progress-f59e0b.svg" alt="Status">
-  <a href="https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner/issues"><img src="https://img.shields.io/github/issues/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner.svg" alt="GitHub Issues"></a>
-  <a href="https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner/pulls"><img src="https://img.shields.io/github/issues-pr/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner.svg" alt="GitHub Pull Requests"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License"></a>
-</p>
+Write one sentence about a trip. Five agents check flights, hotels and weather, and a model writes a day-by-day plan with a budget.
 
----
+> "Plan a 5 day trip to Jaipur from Delhi in January, two people, mid-range budget"
 
-<p align="center"> A multi-agent AI travel planner. Describe the trip you want in
-    plain English and get back flights, hotels, weather and a day-by-day
-    itinerary — researched for you in about a minute.
-    <br>
-</p>
+TravelBrain is a multi-agent travel planner built on LangGraph, Google Gemini and FastAPI. It started from the open-source project by [KalyanM45](https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner) and has since moved to Gemini, a local SQLite database, keyless data sources and a new interface. It is released under the GPL-3.0 licence.
 
-## 📝 Table of Contents
+## What you need
 
-- [About](#about)
-- [Getting Started](#getting_started)
-- [Usage](#usage)
-- [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
-- [Authors](#authors)
-- [Acknowledgements](#acknowledgement)
+One key. Everything else is optional.
 
-## 🧐 About <a name = "about"></a>
+| Key | Needed | What it is for | Where to get it |
+|---|:---:|---|---|
+| `GEMINI_API_KEY` | Yes | The model that writes the guidance and the plan | https://aistudio.google.com/apikey (free tier) |
+| `TAVILY_API_KEY` | No | Hotel search through Tavily. Without it, hotels come from OpenStreetMap | https://tavily.com |
+| `AVIATIONSTACK_API_KEY` | No | Airport and airline lists. Without it, the nearest airports come from an offline list | https://aviationstack.com |
+| `OPENWEATHER_API_KEY` | No | Weather. Without it, weather comes from Open-Meteo | https://openweathermap.org/api |
 
-Planning a trip usually means juggling half a dozen browser tabs — one for flights, another for hotels, a third for the weather, and a notes app where you try to fit it all into a sensible order. TravelBrain collapses that into a single conversation. You describe the trip you want in your own words, the way you'd describe it to a friend — *"Plan a 10 day Europe trip from India in April, mid-range budget"* — and a team of AI specialists goes and researches it. One looks into flights, another finds places to stay, another checks what the weather will be doing while you're there. Their findings are then pulled together into a single plan you can actually act on, complete with a day-by-day schedule and a cost estimate. The result is a trip plan in about a minute, rather than an afternoon of research. Each part of the trip gets its own attention:
+With only the Gemini key the app uses free public sources: Wikipedia for coordinates, Open-Meteo for weather, OpenStreetMap for hotels and the `airportsdata` package for airports. There is no database to set up either. Trips are saved in a local SQLite file.
 
-| | |
-|---|---|
-| ✈️ **Flights** | Likely airports, airlines on the route, typical duration and fare range |
-| 🏨 **Hotels** | Accommodation options matched to your destination and budget |
-| 🌤️ **Weather** | Current conditions and the forecast, with travel advice |
-| 🗺️ **Itinerary** | A realistic day-by-day plan you can actually follow |
-| 💰 **Budget** | An estimated breakdown of what the trip will cost |
+## Run it locally
 
-Plans are saved as you go, so you can reopen a trip later and ask follow-up
-questions without starting over.
-
-## 🏁 Getting Started <a name = "getting_started"></a>
-
-These instructions will get you a copy of the project up and running on your
-local machine.
-
-### Prerequisites
-
-You'll need the following before you start:
-
-- **Python 3.11**
-- **[uv](https://docs.astral.sh/uv/)** — used to install dependencies
-- **A PostgreSQL database** — a free [Render](https://render.com/) instance works fine
-- **API keys** from the services below. All of them have free tiers:
-  - [Groq](https://console.groq.com/)
-  - [Tavily](https://tavily.com/)
-  - [AviationStack](https://aviationstack.com/)
-  - [OpenWeather](https://openweathermap.org/api)
-
-### Installing
-
-Clone the repository and move into it:
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner.git
-cd TravelBrain-Multi-Agent-AI-Travel-Planner
-```
-
-Install the dependencies:
-
-```bash
+git clone https://github.com/PathakSiddhant/TravelBrain.git
+cd TravelBrain
 uv sync
-```
-
-Create a file named `.env` in the project root and add your keys:
-
-```dotenv
-# Required
-GROQ_API_KEY=your_groq_key
-DATABASE_URL=postgresql://user:password@host:5432/dbname
-
-# Service keys
-TAVILY_API_KEY=your_tavily_key
-AVIATIONSTACK_API_KEY=your_aviationstack_key
-OPENWEATHER_API_KEY=your_openweather_key
-
-# Optional
-GROQ_MODEL=openai/gpt-oss-20b
-```
-
-Here's what each one is for:
-
-| Variable | Required | What it's for |
-|---|:---:|---|
-| `GROQ_API_KEY` | ✅ | Powers the AI planning |
-| `DATABASE_URL` | ✅ | Saves your trips so you can return to them |
-| `TAVILY_API_KEY` | ✅ | Hotel search |
-| `AVIATIONSTACK_API_KEY` | ✅ | Airport and airline information |
-| `OPENWEATHER_API_KEY` | ✅ | Weather and forecasts |
-| `GROQ_MODEL` | ❌ | Switch the AI model without editing any code |
-
-Your `.env` file is ignored by Git. Never commit real keys.
-
-Now start the app:
-
-```bash
+cp .env.example .env        # then put your GEMINI_API_KEY in .env
 uv run python app.py
 ```
 
-Open **<http://127.0.0.1:8000>** in your browser. If you see the planner with a
-green *API connected* dot at the bottom of the sidebar, you're ready to go.
+Open http://127.0.0.1:8000.
 
-## 🎈 Usage <a name="usage"></a>
+### Try it without any key
 
-### Planning a trip
+Set `TRAVELBRAIN_DEMO=1` in `.env`. While no Gemini key is set, the app answers with clearly labelled sample plans for eight destinations. It switches itself off as soon as a real key is present. It is also a safe fallback for a live demo if the network or the quota fails.
 
-Type your request into the box at the bottom of the screen and press **Enter**.
-Anything conversational works:
+### The database
 
-> Plan a 10 day Europe trip from India in April, mid-range budget
+Trips live in `data/travelbrain.db`, created on first use. Move it with `TRAVELBRAIN_DB_PATH`. On a serverless host the file goes to `/tmp` and lasts as long as that instance.
 
-> I want a relaxed 5 day trip to Rome and Florence in September for two people
+## Put it on Vercel
 
-Not sure where to start? Click one of the suggestion cards on the home screen.
+The whole app, interface and API, runs as one Vercel project.
 
-A plan takes **30–90 seconds** to build, and you'll see each stage as it
-progresses.
+1. Push this repository to GitHub (already done if you are reading this there).
+2. In Vercel choose **Add New, Project** and import the repository. Leave the build settings as they are. Vercel detects `app.py` as a FastAPI app.
+3. Under **Environment Variables** add `GEMINI_API_KEY`. That is the only one you must add.
+4. Deploy and open the URL.
 
-### Using the trip builder
+Things worth knowing:
 
-If you'd rather fill in fields than write a sentence, click the **sliders icon**
-to the left of the message box. Enter your origin, destination, dates, duration,
-number of travellers and budget, pick the things you're interested in, then hit
-**Write my prompt**. Your request is composed for you, ready to send or edit.
+- Requests may take up to a minute. `vercel.json` allows up to 300 seconds, which the Hobby plan supports.
+- Each visitor is limited to 8 plans an hour (`TRAVELBRAIN_RATE_LIMIT`) so a public link cannot use up your Gemini quota.
+- Trips are kept per serverless instance, so a saved trip can disappear after a quiet period. The browser also keeps its own copy of recent trips.
+- A key typed into the Settings dialog is held in one instance's memory, so on Vercel set the key as an environment variable instead.
 
-### Reading your plan
-
-Your results are split into tabs so you can jump straight to what you need:
-
-**Plan** · **Itinerary** · **Flights** · **Hotels** · **Weather**
-
-### Saving, exporting and revisiting
-
-- Every trip is saved to the sidebar automatically — click any one to reopen it
-- Ask follow-up questions on an open trip and it remembers the context
-- Use the icons at the top of a result to **copy**, **download as Markdown** or **print**
-- Click **New trip** to start fresh
-- Switch between **light and dark mode** with the sun/moon icon at the bottom of the sidebar
-
-## 🤔 Troubleshooting <a name = "troubleshooting"></a>
-
-<details>
-<summary><b>The page loads but planning fails</b></summary>
-
-Check the status indicator at the bottom of the sidebar. If it says *API
-unreachable*, the app has stopped — restart it with `uv run python app.py`.
-Otherwise, check the terminal you started the app in for the error.
-</details>
-
-<details>
-<summary><b>An error says the model does not exist</b></summary>
-
-AI providers retire models over time. List the ones your key can use:
+## Run it in Docker
 
 ```bash
-curl -s https://api.groq.com/openai/v1/models \
-  -H "Authorization: Bearer $GROQ_API_KEY"
+cp .env.example .env
+docker compose up -d
 ```
 
-Pick one from the list and set it as `GROQ_MODEL` in your `.env` file.
-</details>
+Compose starts the app and an optional Redis cache, and keeps the SQLite file on a named volume.
 
-<details>
-<summary><b>An error says DATABASE_URL is missing</b></summary>
+## How it works
 
-The app needs a PostgreSQL database to save your trips. Add a connection string
-to your `.env` file — see [Installing](#getting_started).
-</details>
+```
+browser  ->  FastAPI  ->  LangGraph
+                           flight agent  ->  hotel agent  ->  weather agent  ->  itinerary agent  ->  final agent
+                              |                |                 |                    |                    |
+                         airports           hotels            weather              Gemini               Gemini
+                        (MCP or offline)  (Tavily or OSM)  (OpenWeather or Open-Meteo)
+                           state is saved to SQLite after every agent
+```
 
-<details>
-<summary><b>Plans take a long time</b></summary>
+- The flight agent also works out the destination once, and the later agents read it from the shared state.
+- If the hotel or weather source fails, the plan still completes and says the data was unavailable.
+- Gemini tries a fallback model (`GEMINI_FALLBACK_MODELS`) when the first one is rate limited.
+- A Gemini key typed in the page is checked with Google, kept only in server memory and never written to disk.
 
-This is expected. Several specialists research your trip in turn, and each step
-involves live data and AI calls. 30–90 seconds is normal.
-</details>
+## Settings
 
-## 🤝 Contributing <a name = "contributing"></a>
+All settings are environment variables. See `.env.example` for the full list.
 
-Contributions are welcome. This project is actively being developed, so there's
-plenty to pick up.
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEMINI_MODEL` | `gemini-3.6-flash` | Main model |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.5-flash-lite` | Comma-separated fallbacks |
+| `TRAVELBRAIN_DB_PATH` | `data/travelbrain.db` | SQLite file |
+| `TRAVELBRAIN_DEMO` | off | Sample plans when no key is set |
+| `TRAVELBRAIN_RATE_LIMIT` | `8` | Plans per client per hour (0 turns it off) |
+| `TRAVELBRAIN_MAX_MESSAGE` | `700` | Longest request in characters |
 
-### Getting set up
+If you see a "model not found" error, Google has retired a model name. List what your key can use at `https://generativelanguage.googleapis.com/v1beta/models` and set `GEMINI_MODEL`.
 
-1. **Fork** the repository and clone your fork
-2. Follow [Getting Started](#getting_started) to install everything
-3. Create a branch for your work:
+## Tests
 
 ```bash
-git checkout -b feature/your-feature-name
+uv run pytest
 ```
 
-### Making your changes
+The suite runs against a throwaway SQLite file and a fake Gemini model, so it needs no key and no network.
 
-- Keep each pull request focused on one thing
-- Match the style of the code around you
-- Check the app still runs end to end before you open a pull request
-- Never commit your `.env` file or any API keys
+## Project layout
 
-### Submitting your work
-
-Commit with a message that says what changed and why:
-
-```bash
-git commit -m "Add support for multi-city trips"
+```
+app.py              FastAPI app and routes
+src/agents/         the five agents and their prompts
+src/graph/          LangGraph workflow, state and runner
+src/clients/        Gemini client, SQLite checkpointer, Redis cache
+src/providers/      keyless sources: places, weather, hotels, airports
+src/mcp_servers/    MCP servers used when their keys are set
+src/demo.py         labelled sample plans
+frontend/           page template, styles, scripts, fonts, photographs
+tests/              pytest suite
 ```
 
-Push to your fork:
+## Credits
 
-```bash
-git push origin feature/your-feature-name
-```
+Photographs are from Wikimedia Commons under open licences, listed in [CREDITS.md](CREDITS.md). Icons are Phosphor (MIT). The typefaces are Newsreader and Geist (SIL Open Font License).
 
-Then open a **pull request** against `main` describing what you changed, why,
-and how you tested it.
+## Licence
 
-### Reporting bugs and suggesting ideas
-
-Open an [issue](https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner/issues).
-For bugs, include what you did, what you expected, what happened instead, and
-any error output from the terminal.
-
-## 🎉 Acknowledgements <a name = "acknowledgement"></a>
-
-- [Groq](https://groq.com/) for fast AI inference
-- [Tavily](https://tavily.com/), [AviationStack](https://aviationstack.com/) and
-  [OpenWeather](https://openweathermap.org/) for the live travel data
-
----
-
-Licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE).
+GNU General Public License v3.0. See [LICENSE](LICENSE).
