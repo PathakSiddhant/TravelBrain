@@ -11,8 +11,6 @@ const CURATED = {
   "kerala backwaters": "kerala", alleppey: "kerala", alappuzha: "kerala",
 };
 
-const CREDITS_PAGE = "https://github.com/PathakSiddhant/TravelBrain/blob/main/CREDITS.md";
-
 /* Lead images that are maps, flags or crests make poor headers. */
 const POOR_IMAGE = /(map|flag|locator|coat[_ ]of[_ ]arms|seal|logo)/i;
 
@@ -24,8 +22,6 @@ export async function destinationPhoto(name) {
   if (CURATED[key]) {
     return {
       src: "/static/img/places/" + CURATED[key] + ".webp",
-      page: CREDITS_PAGE,
-      label: "Photo credits",
     };
   }
 
@@ -45,8 +41,6 @@ export async function destinationPhoto(name) {
     return {
       src: thumb.replace(/\/\d+px-/, "/1280px-"),
       fallback: thumb,
-      page: data.content_urls && data.content_urls.desktop ? data.content_urls.desktop.page : CREDITS_PAGE,
-      label: "Photo: Wikipedia",
     };
   } catch (error) {
     return null;

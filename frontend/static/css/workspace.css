@@ -99,18 +99,6 @@
 .trip-hero[data-photo="on"] h1 { color: oklch(0.99 0 0); }
 .trip-hero[data-photo="on"] p { color: oklch(0.96 0.005 250); }
 
-.trip-credit {
-  position: absolute; right: var(--s-4); top: var(--s-3);
-  z-index: 1;
-  padding: 2px var(--s-2);
-  border-radius: var(--r-sm);
-  background: oklch(0.15 0.02 255 / 0.55);
-  color: oklch(0.97 0 0);
-  font-size: 0.75rem;
-  text-decoration: none;
-}
-.trip-credit:hover { color: oklch(1 0 0); background: oklch(0.15 0.02 255 / 0.8); }
-
 /* ---------- plan sections ---------- */
 
 #sections { margin-top: var(--s-5); }

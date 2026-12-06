@@ -221,22 +221,6 @@
 .preview-frame img { width: 100%; }
 .preview figcaption { margin-top: var(--s-3); color: var(--ink-3); font-size: var(--fs-sm); }
 
-/* built with */
-
-.stack { padding-block: var(--s-7); border-top: 1px solid var(--line); }
-.stack-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5) var(--s-7); }
-.stack-row li { display: block; }
-.logo {
-  display: block;
-  width: 36px; height: 36px;
-  background: var(--ink-3);
-  opacity: 0.85;
-  -webkit-mask: var(--src) center / contain no-repeat;
-          mask: var(--src) center / contain no-repeat;
-  transition: background var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
-}
-.logo:hover { background: var(--ink); opacity: 1; }
-
 /* footer */
 
 .footer { border-top: 1px solid var(--line); padding-block: var(--s-7); }

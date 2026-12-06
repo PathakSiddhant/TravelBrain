@@ -132,8 +132,7 @@ function renderSettings() {
     lines.push(["info", "Demo mode is on, so plans are samples. It switches off by itself once a key is set."]);
   }
 
-  lines.push(["database", "Trips are saved in a local SQLite file on the machine that runs the app."]);
-  lines.push(["globe-hemisphere-west", "Weather, hotels and airports come from free public sources unless Tavily, AviationStack or OpenWeather keys are set on the server."]);
+  lines.push(["database", "Your trips are saved on the machine that runs the app, and a copy of recent ones stays in this browser."]);
 
   for (const [name, text] of lines) facts.append(el("li", {}, icon(name), el("span", { text })));
 }
@@ -255,14 +254,23 @@ $("#composer").addEventListener("submit", (event) => {
   startPlan(prompt.value);
 });
 
+/* The builder opens by animating its height (see .builder-wrap in components.css). */
 $("#builderToggle").addEventListener("click", () => {
   const toggle = $("#builderToggle");
-  const open = $("#builder").hidden;
+  const wrap = $("#builder");
+  const open = wrap.dataset.open !== "true";
 
-  $("#builder").hidden = !open;
+  wrap.dataset.open = String(open);
+  wrap.inert = !open;
   toggle.setAttribute("aria-expanded", String(open));
 
-  if (open) $("#fTo").focus();
+  if (open) {
+    // Wait for the panel to finish opening, then move focus and keep it on screen.
+    setTimeout(() => {
+      $("#fTo").focus({ preventScroll: true });
+      $("#composer").scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+    }, prefersReducedMotion() ? 0 : 380);
+  }
 });
 
 function interests() {
@@ -430,7 +438,6 @@ async function startPlan(raw, { follow = false } = {}) {
     $("#tripName").textContent = guessDestination(message) || "Your trip";
     $("#tripHero").dataset.photo = "off";
     $("#tripImg").hidden = true;
-    $("#tripCredit").hidden = true;
     $("#earlier").hidden = true;
   }
 
@@ -539,7 +546,6 @@ function renderTrip({ withPhoto }) {
 async function showPhoto(name) {
   const hero = $("#tripHero");
   const image = $("#tripImg");
-  const credit = $("#tripCredit");
   const photo = await destinationPhoto(name);
 
   if (!photo || $("#tripName").textContent !== name) return;
@@ -552,9 +558,6 @@ async function showPhoto(name) {
   image.alt = "A photograph of " + name;
   image.hidden = false;
   hero.dataset.photo = "on";
-  credit.href = photo.page;
-  credit.textContent = photo.label;
-  credit.hidden = false;
 }
 
 let observer = null;

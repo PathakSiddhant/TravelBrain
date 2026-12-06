@@ -4,7 +4,7 @@
 
 body { background: #fff; color: #000; font-size: 11pt; }
 
-.nav, .footer, .stack, .rail, .composer, .toast, dialog, .skip, #home, .earlier, .trip-credit { display: none !important; }
+.nav, .footer, .rail, .composer, .toast, dialog, .skip, #home, .earlier { display: none !important; }
 
 .workspace { display: block !important; padding: 0; }
 .stage { max-width: none; }
