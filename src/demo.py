@@ -145,11 +145,11 @@ def build_demo_plan(message: str) -> dict:
     )
 
     answer = f"""## Trip Summary
-A sample plan for {p['name']}, written from your request: "{message.strip()[:160]}".{note}
+A sample plan for {p['name']}, written from your request: "{message.strip()[:160].rstrip(' .!?')}".{note}
 
 ## Flight Information
 - Airports: {p['airports']}
-- {p['flight_note'].capitalize()}.
+- {p['flight_note'][0].upper() + p['flight_note'][1:]}.
 - Fares move a lot with the season and how early you book. Live prices are not part of this sample.
 
 ## Hotel Suggestions
