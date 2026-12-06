@@ -21,7 +21,7 @@ from src.mcp_servers.local import (
     forecast_mcp_search,
     weather_mcp_search,
 )
-from src.mcp_servers.remote import tavily_mcp_search
+from src.mcp_servers.remote import find_hotels, tavily_mcp_search
 
 __all__ = [
     "LOCAL_SERVERS",
@@ -29,6 +29,7 @@ __all__ = [
     "REMOTE_SERVERS",
     "aviation_mcp_call",
     "check_servers",
+    "find_hotels",
     "forecast_mcp_search",
     "get_all_tools",
     "get_client",

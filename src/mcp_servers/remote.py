@@ -1,11 +1,14 @@
 """
 Remote MCP servers, reached over HTTP.
 
-Currently: Tavily (hotel / general web search).
+Currently: Tavily (hotel / general web search). Without a Tavily key the hotel
+search uses the keyless OpenStreetMap source instead.
 """
 
 from src.clients.cache import async_cached
-from src.config.settings import CACHE_TTL_HOTELS
+import asyncio
+
+from src.config.settings import CACHE_TTL_HOTELS, TAVILY_API_KEY
 from src.mcp_servers.config import load_tools, require_tools
 
 SERVER_NAME = "tavily"
@@ -38,3 +41,14 @@ async def tavily_mcp_search(query: str):
     tool = await _get_search_tool()
 
     return await tool.ainvoke({"query": query})
+
+
+async def find_hotels(query: str, destination: str):
+    """Hotels for the trip: Tavily when a key is set, OpenStreetMap otherwise."""
+
+    if TAVILY_API_KEY:
+        return await tavily_mcp_search(query)
+
+    from src.providers.hotels import hotels_near
+
+    return await asyncio.to_thread(hotels_near, destination)
