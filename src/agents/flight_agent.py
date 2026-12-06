@@ -1,7 +1,8 @@
-"""Turns the user query into concrete flight guidance using AviationStack MCP."""
+"""Turns the user query into concrete flight guidance using airport data."""
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
+from src.agents.destination import extract_destination
 from src.agents.prompts import FLIGHT_AGENT_PROMPT, FLIGHT_SYSTEM_PROMPT
 from src.clients.llm import get_llm
 from src.config.settings import (
@@ -18,8 +19,17 @@ def flight_agent(state: TravelState):
 
     query = state["user_query"]
 
+    # The first agent works out where the trip goes, once. The hotel and
+    # weather agents read it from the shared state.
     try:
-        airports = run_async(aviation_mcp_call("list_airports"))
+        destination = extract_destination(query)
+    except Exception:
+        destination = ""
+
+    try:
+        airports = run_async(aviation_mcp_call(
+            "list_airports", {"query": query, "destination": destination}
+        ))
         airlines = run_async(aviation_mcp_call("list_airlines"))
 
         print("\nAIRPORTS:", airports)
@@ -43,6 +53,7 @@ def flight_agent(state: TravelState):
 
     return {
         "flight_results": flight_data,
+        "destination": destination,
         "messages": [
             AIMessage(content="Flight recommendations generated")
         ],

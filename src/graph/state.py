@@ -14,6 +14,7 @@ class TravelState(TypedDict):
     itinerary: str
     llm_calls: int
     weather_results: str
+    destination: str
 
 
 def initial_state(user_query: str) -> TravelState:
@@ -29,4 +30,5 @@ def initial_state(user_query: str) -> TravelState:
         "weather_results": "",
         "itinerary": "",
         "llm_calls": 0,
+        "destination": "",
     }
