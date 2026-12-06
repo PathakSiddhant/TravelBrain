@@ -1,11 +1,13 @@
 """
 Helpers for calling async MCP tools from the synchronous graph nodes.
 
-app.py applies nest_asyncio, which is what makes asyncio.run() safe to
-call from inside FastAPI's already-running event loop.
+The graph runs in a worker thread (see app.py), where asyncio.run() is safe.
+run_async also copes with being called on a thread that already has a running
+loop, so it never depends on patching the event loop.
 """
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Awaitable, TypeVar
 
 T = TypeVar("T")
@@ -14,7 +16,14 @@ T = TypeVar("T")
 def run_async(coroutine: Awaitable[T]) -> T:
     """Run a coroutine to completion from synchronous code."""
 
-    return asyncio.run(coroutine)
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coroutine)
+
+    # A loop is already running on this thread: finish the coroutine on its own thread.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coroutine).result()
 
 
 def bump_llm_calls(state: dict, count: int = 1) -> int:

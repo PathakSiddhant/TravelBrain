@@ -13,7 +13,7 @@ from src.clients.llm import _build_llm
 from src.config import session, settings
 from src.graph.graph import build_graph
 from src.graph.state import initial_state
-from src.utils.async_utils import bump_llm_calls, content_text, truncate
+from src.utils.async_utils import bump_llm_calls, content_text, run_async, truncate
 
 
 # ---------- text helpers ----------
@@ -196,3 +196,22 @@ def test_llm_is_plain_without_fallbacks():
     model = _build_llm("gemini-3.6-flash", (), "k2")
 
     assert type(model).__name__ == "ChatGoogleGenerativeAI"
+
+
+# ---------- running async tools from sync code ----------
+
+async def _double(n):
+    return n * 2
+
+
+def test_run_async_works_on_a_plain_thread():
+    assert run_async(_double(4)) == 8
+
+
+def test_run_async_works_when_a_loop_is_already_running():
+    import asyncio
+
+    async def outer():
+        return run_async(_double(5))
+
+    assert asyncio.run(outer()) == 10
