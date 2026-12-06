@@ -1,3 +1,4 @@
+import asyncio
 import os
 from pathlib import Path
 import traceback
@@ -18,6 +19,8 @@ from src.api.sessions import (
     new_session_id,
     store_credentials,
 )
+from src import demo
+from src.api import limits
 from src.api.validation import check_gemini_api_key
 from src.clients import cache
 from src.config.session import (
@@ -25,7 +28,13 @@ from src.config.session import (
     credential_status,
     use_credentials,
 )
-from src.config.settings import COOKIE_SAMESITE, COOKIE_SECURE, CORS_ORIGINS
+from src.config.settings import (
+    COOKIE_SAMESITE,
+    COOKIE_SECURE,
+    CORS_ORIGINS,
+    MAX_MESSAGE_CHARS,
+    RATE_LIMIT_PER_HOUR,
+)
 from src.graph.runner import run_travel_agent
 
 # This is to allow nested event loops for async calls in FastAPI
@@ -85,6 +94,20 @@ class ConfigRequest(BaseModel):
 
 def _session_id(request: Request) -> str | None:
     return request.cookies.get(SESSION_COOKIE)
+
+
+DEMO_DELAY_SECONDS = float(os.getenv("TRAVELBRAIN_DEMO_DELAY", "5"))
+
+
+def _client_address(request: Request) -> str:
+    """The caller's address, honouring the proxy header a host such as Vercel sets."""
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+
+    return request.client.host if request.client else "unknown"
 
 
 def _set_session_cookie(response: Response, session_id: str) -> None:
@@ -191,6 +214,36 @@ async def travel_planner(request: Request, request_data: TravelRequest):
                 }
             )
 
+        if len(user_message) > MAX_MESSAGE_CHARS:
+            return JSONResponse(
+                status_code=413,
+                content={
+                    "success": False,
+                    "error": f"Please keep the request under {MAX_MESSAGE_CHARS} characters.",
+                },
+            )
+
+        with use_credentials(credentials):
+            status = credential_status()
+
+        if status["demo"]:
+            # Sample plan: no key, no model call, no quota spent.
+            await asyncio.sleep(DEMO_DELAY_SECONDS)
+            return JSONResponse(content=demo.build_demo_plan(user_message))
+
+        wait = limits.check(_client_address(request), RATE_LIMIT_PER_HOUR)
+
+        if wait:
+            return JSONResponse(
+                status_code=429,
+                headers={"Retry-After": str(wait)},
+                content={
+                    "success": False,
+                    "error": "This demo has reached its hourly limit for your connection. "
+                             f"Please try again in about {max(1, wait // 60)} minutes.",
+                },
+            )
+
         with use_credentials(credentials):
             result = run_travel_agent(
                 user_input=user_message,
@@ -254,6 +307,7 @@ async def health_check(request: Request):
         "status": "ok",
         "message": "AI Travel Planner API is running",
         "ready": status["ready"],
+        "demo": status["demo"],
         "missing": status["missing"],
         "cache": cache.status(),
     }

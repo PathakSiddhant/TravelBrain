@@ -118,8 +118,12 @@ def credential_status() -> dict:
 
     missing = [name for name, source in sources.items() if source is None]
 
+    # Demo mode stands in for a missing key, and never overrides a real one.
+    demo = settings.DEMO_ENABLED and bool(missing)
+
     return {
-        "ready": not missing,
-        "missing": missing,
+        "ready": not missing or demo,
+        "demo": demo,
+        "missing": [] if demo else missing,
         "credentials": credentials,
     }
