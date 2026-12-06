@@ -95,6 +95,7 @@ def test_a_trip_is_planned_and_saved_in_the_local_database(client, fake_services
     assert "clear sky" in body["weather_results"]
     assert body["itinerary"].startswith("Day 1")
     assert body["llm_calls"] >= 3
+    assert body["destination"] == "Goa"
 
     assert body["thread_id"] in _threads(db_path)
 
@@ -159,3 +160,31 @@ def test_the_gemini_key_never_appears_in_any_response(client, fake_services):
     ]
 
     assert not any("test-key" in text for text in texts)
+
+
+def test_a_failing_hotel_source_does_not_stop_the_plan(client, fake_services, monkeypatch):
+    hotel = importlib.import_module("src.agents.hotel_agent")
+
+    async def down(query, destination):
+        raise ConnectionError("hotel source down")
+
+    monkeypatch.setattr(hotel, "find_hotels", down)
+
+    body = client.post("/api/travel", json={"message": "Plan Goa"}).json()
+
+    assert body["success"] is True
+    assert body["hotel_results"].startswith("Hotel information unavailable")
+
+
+def test_a_failing_weather_source_does_not_stop_the_plan(client, fake_services, monkeypatch):
+    weather = importlib.import_module("src.agents.weather_agent")
+
+    async def down(city):
+        raise ConnectionError("weather source down")
+
+    monkeypatch.setattr(weather, "weather_mcp_search", down)
+
+    body = client.post("/api/travel", json={"message": "Plan Goa"}).json()
+
+    assert body["success"] is True
+    assert "Weather information unavailable" in body["weather_results"]

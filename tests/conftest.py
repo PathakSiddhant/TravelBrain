@@ -81,7 +81,7 @@ def fake_services(monkeypatch):
     async def aviation(tool_name, tool_args=None):
         return "airports: DEL, GOI; airlines: IndiGo, Air India"
 
-    async def hotels(query):
+    async def hotels(query, destination):
         return [{"type": "text", "text": "Calangute and Baga: mid-range hotels."}]
 
     async def weather(city):
@@ -91,7 +91,7 @@ def fake_services(monkeypatch):
         return {"city": city, "forecast": [{"temperature": 30, "weather": "sunny"}]}
 
     monkeypatch.setattr(agent_modules["flight_agent"], "aviation_mcp_call", aviation)
-    monkeypatch.setattr(agent_modules["hotel_agent"], "tavily_mcp_search", hotels)
+    monkeypatch.setattr(agent_modules["hotel_agent"], "find_hotels", hotels)
     monkeypatch.setattr(agent_modules["weather_agent"], "weather_mcp_search", weather)
     monkeypatch.setattr(agent_modules["weather_agent"], "forecast_mcp_search", forecast)
 
