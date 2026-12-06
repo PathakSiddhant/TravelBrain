@@ -219,3 +219,5 @@ __marimo__/
 
 # TravelBrain local database
 data/
+.vercel
+.env*
