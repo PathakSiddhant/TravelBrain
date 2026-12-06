@@ -117,14 +117,33 @@
 
 /* trip builder drawer */
 
+/*
+  Smooth open and close: the wrapper animates its row from 0fr to 1fr, so the
+  panel grows to its natural height without a measured pixel value.
+*/
+.builder-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--ease);
+}
+.builder-wrap[data-open="true"] { grid-template-rows: 1fr; }
+
+.builder-clip { min-height: 0; overflow: hidden; border-radius: 0 0 var(--r-md) var(--r-md); }
+
 .builder {
   display: grid;
   gap: var(--s-4);
   padding: var(--s-4);
   border-top: 1px solid var(--line);
   background: var(--surface-2);
-  border-radius: 0 0 var(--r-md) var(--r-md);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 320ms var(--ease), transform 420ms var(--ease);
 }
+.builder-wrap[data-open="true"] .builder { opacity: 1; transform: none; transition-delay: 60ms; }
+
+#builderToggle .caret { transition: transform 320ms var(--ease); }
+#builderToggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
 
 .builder-grid {
   display: grid;
