@@ -31,8 +31,9 @@ PROJECT_DIR = SRC_DIR.parent
 # API keys
 # =========================
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-DATABASE_URL = os.getenv("DATABASE_URL")
+# GOOGLE_API_KEY is accepted as an alias because it is the name Google's own
+# SDKs and examples use for the same Gemini key.
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 AVIATIONSTACK_API_KEY = os.getenv("AVIATIONSTACK_API_KEY")
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
@@ -42,10 +43,32 @@ OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # LLM
 # =========================
 
-# Groq retired the Llama 3.x chat models; check the live list with
-#   GET https://api.groq.com/openai/v1/models
-# if this ever starts returning model_not_found again.
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+# Google retires Gemini models over time. If a model_not_found error appears,
+# list the models your key can use with
+#   GET https://generativelanguage.googleapis.com/v1beta/models
+# and set GEMINI_MODEL in .env.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+
+# Comma-separated models tried in order when the main model is rate limited or
+# overloaded. Leave empty to disable the fallback.
+GEMINI_FALLBACK_MODELS = tuple(
+    name.strip()
+    for name in os.getenv("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite").split(",")
+    if name.strip()
+)
+
+
+# =========================
+# Database
+# =========================
+
+# Trips are saved in a local SQLite file that lives with the app, so there is
+# no database server to run and nothing outside the machine to configure.
+# Every copy of the app (a laptop, or a hosted instance) keeps its own file.
+# Point TRAVELBRAIN_DB_PATH at a persistent disk when hosting.
+DATABASE_PATH = Path(
+    os.getenv("TRAVELBRAIN_DB_PATH") or PROJECT_DIR / "data" / "travelbrain.db"
+).expanduser()
 
 
 # =========================
@@ -113,30 +136,10 @@ COOKIE_SECURE = os.getenv(
 ).lower() in ("true", "1", "yes")
 
 
-def get_groq_api_key() -> str:
-    if not GROQ_API_KEY:
+def get_gemini_api_key() -> str:
+    if not GEMINI_API_KEY:
         raise ValueError(
-            "GROQ_API_KEY is missing. Please add it to your .env file."
+            "GEMINI_API_KEY is missing. Please add it to your .env file."
         )
 
-    return GROQ_API_KEY
-
-
-def normalize_database_url(database_url: str) -> str:
-    """Default to sslmode=require, which managed Postgres providers expect."""
-
-    if "sslmode=" not in database_url:
-        separator = "&" if "?" in database_url else "?"
-        database_url = f"{database_url}{separator}sslmode=require"
-
-    return database_url
-
-
-def get_database_url() -> str:
-    if not DATABASE_URL:
-        raise ValueError(
-            "DATABASE_URL is missing. Please add your Render PostgreSQL "
-            "External Database URL to .env"
-        )
-
-    return normalize_database_url(DATABASE_URL)
+    return GEMINI_API_KEY
