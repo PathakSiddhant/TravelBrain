@@ -55,6 +55,9 @@ WORKDIR /app
 
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
 
+# Writable home of the SQLite database (mount a volume here to keep trips).
+RUN mkdir -p /app/data && chown app:app /app/data
+
 # The aviationstack MCP server is launched at runtime with `uvx
 # aviationstack-mcp` (see src/mcp_servers/config.py). Installing it at build
 # time means the first flight request does not have to download it, and the

@@ -42,6 +42,9 @@ Thumbs.db
 # Claude / agent scratch
 .claude/
 
+# Local database (a volume provides it in the container)
+data/
+
 # Docker's own files
 Dockerfile
 docker-compose*.yml
