@@ -37,11 +37,6 @@ from src.config.settings import (
 )
 from src.graph.runner import run_travel_agent
 
-# This is to allow nested event loops for async calls in FastAPI
-import nest_asyncio
-nest_asyncio.apply()
-
-
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 
@@ -244,11 +239,17 @@ async def travel_planner(request: Request, request_data: TravelRequest):
                 },
             )
 
-        with use_credentials(credentials):
-            result = run_travel_agent(
-                user_input=user_message,
-                thread_id=request_data.thread_id
-            )
+        # The agents block for a while, so they run in a worker thread and the
+        # server keeps answering other requests. The session credentials travel
+        # with the call because to_thread copies the current context.
+        def plan():
+            with use_credentials(credentials):
+                return run_travel_agent(
+                    user_input=user_message,
+                    thread_id=request_data.thread_id
+                )
+
+        result = await asyncio.to_thread(plan)
 
         return JSONResponse(
             content={
