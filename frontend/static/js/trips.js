@@ -15,7 +15,8 @@ export function loadTrips() {
 
 function write(list) {
   // Plans are text, but if the browser's quota is full drop the oldest trip and retry.
-  for (let trim = 0; trim < list.length; trim++) {
+  // An empty list is written as it is, so deleting the last trip sticks.
+  for (let trim = 0; trim <= list.length; trim++) {
     try {
       localStorage.setItem(KEY, JSON.stringify(list.slice(0, list.length - trim)));
       return;
