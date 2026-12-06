@@ -1,0 +1,99 @@
+/* Design tokens. See DESIGN.md for the reasoning behind each value. */
+
+:root {
+  color-scheme: light;
+
+  /* paper and ink */
+  --bg: oklch(0.985 0.003 250);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.962 0.006 250);
+  --ink: oklch(0.22 0.03 255);
+  --ink-2: oklch(0.38 0.025 255);
+  --ink-3: oklch(0.48 0.02 255);
+  --line: oklch(0.9 0.008 250);
+  --line-strong: oklch(0.8 0.012 250);
+
+  /* the one accent */
+  --accent: oklch(0.54 0.2 33);
+  --accent-hover: oklch(0.49 0.2 33);
+  --on-accent: oklch(0.99 0 0);
+  --accent-soft: oklch(0.96 0.03 40);
+
+  /* state colours, used sparingly */
+  --ok: oklch(0.5 0.13 155);
+  --warn: oklch(0.55 0.14 75);
+  --danger: oklch(0.5 0.19 27);
+
+  --shadow-1: 0 1px 2px oklch(0.22 0.03 255 / 0.06), 0 4px 16px oklch(0.22 0.03 255 / 0.05);
+  --shadow-2: 0 2px 4px oklch(0.22 0.03 255 / 0.08), 0 16px 48px oklch(0.22 0.03 255 / 0.14);
+  --scrim: oklch(0.2 0.03 255 / 0.5);
+
+  /* type */
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-hero: clamp(2.6rem, 5.6vw, 5.25rem);
+
+  /* shape: one scale */
+  --r-sm: 6px;
+  --r-md: 14px;
+  --r-pill: 999px;
+
+  /* space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 80px;
+  --s-9: 128px;
+
+  /* motion */
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --t-fast: 180ms;
+  --t-mid: 320ms;
+  --t-slow: 700ms;
+
+  /* layers */
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-dialog: 60;
+  --z-toast: 80;
+
+  --page-max: 1240px;
+  --page-pad: clamp(16px, 4vw, 40px);
+  --nav-h: 68px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: oklch(0.17 0.02 255);
+  --surface: oklch(0.21 0.022 255);
+  --surface-2: oklch(0.25 0.024 255);
+  --ink: oklch(0.95 0.008 250);
+  --ink-2: oklch(0.82 0.015 255);
+  --ink-3: oklch(0.72 0.02 255);
+  --line: oklch(0.32 0.02 255);
+  --line-strong: oklch(0.42 0.022 255);
+
+  --accent: oklch(0.74 0.16 45);
+  --accent-hover: oklch(0.8 0.15 45);
+  --on-accent: oklch(0.2 0.03 40);
+  --accent-soft: oklch(0.28 0.05 40);
+
+  --ok: oklch(0.75 0.14 155);
+  --warn: oklch(0.8 0.13 80);
+  --danger: oklch(0.72 0.17 27);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.3), 0 4px 16px oklch(0 0 0 / 0.25);
+  --shadow-2: 0 2px 4px oklch(0 0 0 / 0.4), 0 16px 48px oklch(0 0 0 / 0.5);
+  --scrim: oklch(0.08 0.02 255 / 0.65);
+}
