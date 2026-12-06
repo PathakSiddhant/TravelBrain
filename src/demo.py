@@ -107,7 +107,7 @@ ALIASES = {"backwaters": "kerala", "alleppey": "kerala", "alappuzha": "kerala", 
 DEFAULT = "goa"
 
 
-def pick_place(message: str) -> tuple[str, bool]:
+def pick_place(message: str, default: str = DEFAULT) -> tuple[str, bool]:
     """The demo destination for a request, and whether it was matched."""
 
     text = (message or "").lower()
@@ -120,17 +120,24 @@ def pick_place(message: str) -> tuple[str, bool]:
         if re.search(rf"\b{alias}\b", text):
             return key, True
 
-    return DEFAULT, False
+    return default, False
 
 
 def _rs(n: int) -> str:
     return f"Rs {n:,}"
 
 
-def build_demo_plan(message: str) -> dict:
-    """A response shaped like the real /api/travel payload."""
+def build_demo_plan(message: str, thread_id: str | None = None) -> dict:
+    """
+    A response shaped like the real /api/travel payload.
 
-    key, matched = pick_place(message)
+    A follow-up arrives with the trip's thread id, so it keeps the same
+    destination and the same thread, as the live planner does.
+    """
+
+    previous = thread_id[5:] if thread_id and thread_id.startswith("demo_") else None
+    key, matched = pick_place(message, previous if previous in PLACES else DEFAULT)
+    matched = matched or previous in PLACES
     p = PLACES[key]
 
     low = sum(b[1] for b in p["budget"])
@@ -174,7 +181,7 @@ This is a sample plan from demo mode. It uses general knowledge, not live flight
     return {
         "success": True,
         "demo": True,
-        "thread_id": f"demo_{key}",
+        "thread_id": thread_id or f"demo_{key}",
         "answer": answer,
         "flight_results": f"Airports: {p['airports']}",
         "hotel_results": stays,

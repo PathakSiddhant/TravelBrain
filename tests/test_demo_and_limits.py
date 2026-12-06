@@ -123,3 +123,12 @@ def test_budget_total_is_the_sum_of_the_lines():
     for key, p in demo.PLACES.items():
         total = sum(b[1] for b in p["budget"])
         assert f"{total:,}" in demo.build_demo_plan(key)["answer"]
+
+
+def test_a_follow_up_keeps_the_destination_and_the_thread():
+    first = demo.build_demo_plan("Plan 4 days in Jaipur")
+    second = demo.build_demo_plan("Make it cheaper", first["thread_id"])
+
+    assert second["destination"] == "Jaipur"
+    assert second["thread_id"] == first["thread_id"]
+    assert "not in the demo set" not in second["answer"]

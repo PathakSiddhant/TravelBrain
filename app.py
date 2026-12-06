@@ -229,7 +229,7 @@ async def travel_planner(request: Request, request_data: TravelRequest):
         if status["demo"]:
             # Sample plan: no key, no model call, no quota spent.
             await asyncio.sleep(DEMO_DELAY_SECONDS)
-            return JSONResponse(content=demo.build_demo_plan(user_message))
+            return JSONResponse(content=demo.build_demo_plan(user_message, request_data.thread_id))
 
         wait = limits.check(_client_address(request), RATE_LIMIT_PER_HOUR)
 
