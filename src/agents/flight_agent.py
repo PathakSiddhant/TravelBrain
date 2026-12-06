@@ -10,7 +10,7 @@ from src.config.settings import (
 )
 from src.graph.state import TravelState
 from src.mcp_servers.local import aviation_mcp_call
-from src.utils.async_utils import bump_llm_calls, run_async, truncate
+from src.utils.async_utils import bump_llm_calls, content_text, run_async, truncate
 
 
 def flight_agent(state: TravelState):
@@ -36,7 +36,7 @@ def flight_agent(state: TravelState):
             HumanMessage(content=prompt),
         ])
 
-        flight_data = response.content
+        flight_data = content_text(response.content)
 
     except Exception as e:
         flight_data = f"Flight information unavailable: {str(e)}"

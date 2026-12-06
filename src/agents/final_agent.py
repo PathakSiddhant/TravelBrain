@@ -1,11 +1,11 @@
 """Formats everything the other agents produced into the user-facing answer."""
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from src.agents.prompts import FINAL_AGENT_PROMPT, FINAL_SYSTEM_PROMPT
 from src.clients.llm import get_llm
 from src.graph.state import TravelState
-from src.utils.async_utils import bump_llm_calls
+from src.utils.async_utils import bump_llm_calls, content_text
 
 
 def final_agent(state: TravelState):
@@ -23,6 +23,6 @@ def final_agent(state: TravelState):
     ])
 
     return {
-        "messages": [response],
+        "messages": [AIMessage(content=content_text(response.content))],
         "llm_calls": bump_llm_calls(state),
     }

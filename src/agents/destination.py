@@ -4,6 +4,7 @@ from src.agents.prompts import DESTINATION_EXTRACTION_PROMPT
 from src.clients.cache import cached
 from src.clients.llm import get_llm
 from src.config.settings import CACHE_TTL_DESTINATION
+from src.utils.async_utils import content_text
 
 
 @cached(prefix="destination", ttl=CACHE_TTL_DESTINATION)
@@ -17,4 +18,4 @@ def extract_destination(query: str) -> str:
 
     response = get_llm().invoke(prompt)
 
-    return response.content.strip()
+    return content_text(response.content).strip()

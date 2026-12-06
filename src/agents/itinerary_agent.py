@@ -1,11 +1,11 @@
 """Combines flight, hotel and weather results into a day-by-day itinerary."""
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from src.agents.prompts import ITINERARY_AGENT_PROMPT, ITINERARY_SYSTEM_PROMPT
 from src.clients.llm import get_llm
 from src.graph.state import TravelState
-from src.utils.async_utils import bump_llm_calls
+from src.utils.async_utils import bump_llm_calls, content_text
 
 
 def itinerary_agent(state: TravelState):
@@ -21,8 +21,10 @@ def itinerary_agent(state: TravelState):
         HumanMessage(content=prompt),
     ])
 
+    itinerary = content_text(response.content)
+
     return {
-        "itinerary": response.content,
-        "messages": [response],
+        "itinerary": itinerary,
+        "messages": [AIMessage(content=itinerary)],
         "llm_calls": bump_llm_calls(state),
     }
