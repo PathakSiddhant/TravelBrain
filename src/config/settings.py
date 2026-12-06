@@ -66,9 +66,32 @@ GEMINI_FALLBACK_MODELS = tuple(
 # no database server to run and nothing outside the machine to configure.
 # Every copy of the app (a laptop, or a hosted instance) keeps its own file.
 # Point TRAVELBRAIN_DB_PATH at a persistent disk when hosting.
-DATABASE_PATH = Path(
-    os.getenv("TRAVELBRAIN_DB_PATH") or PROJECT_DIR / "data" / "travelbrain.db"
-).expanduser()
+#
+# On a serverless host such as Vercel the project folder is read-only and only
+# /tmp is writable, so the file goes there (it lives as long as the instance).
+SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+
+_DEFAULT_DB = (
+    Path("/tmp/travelbrain.db") if SERVERLESS else PROJECT_DIR / "data" / "travelbrain.db"
+)
+
+DATABASE_PATH = Path(os.getenv("TRAVELBRAIN_DB_PATH") or _DEFAULT_DB).expanduser()
+
+
+# =========================
+# Demo mode and abuse limits
+# =========================
+
+# With no Gemini key and TRAVELBRAIN_DEMO=1 the app answers with a clearly
+# labelled sample plan, so the interface can be shown without any account.
+DEMO_ENABLED = os.getenv("TRAVELBRAIN_DEMO", "").lower() in ("1", "true", "yes")
+
+# Plans per client address per hour. A public demo spends the owner's quota,
+# so this keeps one visitor from using it all. 0 turns the limit off.
+RATE_LIMIT_PER_HOUR = int(os.getenv("TRAVELBRAIN_RATE_LIMIT", "8"))
+
+# Longest trip request accepted, in characters.
+MAX_MESSAGE_CHARS = int(os.getenv("TRAVELBRAIN_MAX_MESSAGE", "700"))
 
 
 # =========================
