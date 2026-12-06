@@ -75,12 +75,14 @@
 
             <div class="composer-bar">
               <button class="btn btn-quiet" id="builderToggle" type="button" aria-expanded="false" aria-controls="builder">
-                {{ ic("sliders-horizontal") }} Trip builder
+                {{ ic("sliders-horizontal") }} Trip builder {{ ic("caret-down", "caret") }}
               </button>
               <button class="btn btn-primary" id="submit" type="submit">Plan my trip {{ ic("arrow-right") }}</button>
             </div>
 
-            <div class="builder" id="builder" hidden>
+            <div class="builder-wrap" id="builder" data-open="false" inert>
+             <div class="builder-clip">
+              <div class="builder">
               <div class="builder-grid">
                 <div class="field f-wide"><label for="fFrom">From</label><input id="fFrom" autocomplete="off" placeholder="Delhi"></div>
                 <div class="field f-wide"><label for="fTo">To</label><input id="fTo" autocomplete="off" placeholder="Jaipur" required></div>
@@ -111,6 +113,8 @@
                 <button class="btn btn-quiet btn-sm" id="builderClear" type="button">Clear</button>
                 <button class="btn btn-ghost btn-sm" id="builderApply" type="button">Write my sentence</button>
               </div>
+              </div>
+             </div>
             </div>
 
             <p class="composer-note" id="composerNote" role="status"></p>
@@ -129,7 +133,6 @@
           <div class="how-intro">
             <h2 id="how-title">Five agents, <span class="em">one plan</span></h2>
             <p>Each agent has a single job and reads what the one before it found, so the itinerary is built on real context and not on guesses.</p>
-            <p class="data-note">With nothing but a Gemini key it uses free public sources: Wikipedia, Open-Meteo, OpenStreetMap and an offline airport list. Add Tavily, AviationStack or OpenWeather keys and it uses those instead.</p>
           </div>
 
           <ol class="agents">
@@ -197,15 +200,6 @@
         </div>
       </section>
 
-      <section class="stack" aria-label="Built with">
-        <div class="wrap">
-          <ul class="stack-row">
-            {%- for slug, label in [("googlegemini","Google Gemini"),("langchain","LangChain"),("fastapi","FastAPI"),("sqlite","SQLite"),("python","Python"),("docker","Docker"),("vercel","Vercel")] %}
-            <li><span class="logo" role="img" aria-label="{{ label }}" style="--src:url('/static/img/logos/{{ slug }}.svg')"></span></li>
-            {%- endfor %}
-          </ul>
-        </div>
-      </section>
     </div>
 
     <!-- ================= WORKSPACE ================= -->
@@ -244,7 +238,6 @@
             <h1 id="tripName">Planning</h1>
             <p id="tripMeta"></p>
           </div>
-          <a class="trip-credit" id="tripCredit" href="#" target="_blank" rel="noopener noreferrer" hidden>Photo: Wikipedia</a>
         </header>
 
         <div id="sections" aria-live="polite" aria-busy="false"></div>
@@ -267,12 +260,10 @@
     <div class="wrap footer-in">
       <div>
         <span class="brand"><span class="brand-mark">{{ ic("airplane-tilt") }}</span><span class="brand-name">TravelBrain</span></span>
-        <p>Built by Siddhant Pathak. Based on the open-source TravelBrain by KalyanM45, released under the GPL-3.0 licence. Photographs are from Wikimedia Commons.</p>
+        <p>Built by Siddhant Pathak.</p>
       </div>
       <nav class="footer-links" aria-label="Project links">
         <a href="https://github.com/PathakSiddhant/TravelBrain" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
-        <a href="https://github.com/PathakSiddhant/TravelBrain/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Photo credits</a>
-        <a href="https://github.com/KalyanM45/TravelBrain-Multi-Agent-AI-Travel-Planner" target="_blank" rel="noopener noreferrer">Original project</a>
         <button type="button" id="footerSettings">Settings</button>
       </nav>
     </div>
