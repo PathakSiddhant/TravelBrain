@@ -1,17 +1,18 @@
-# Vercel only builds the static frontend (scripts/build-frontend.sh -> dist/).
-# Everything the backend needs lives on Render.
+# Keep the deployment to what the app needs: app.py, src/, frontend/, and the
+# dependency files.
 .venv/
 __pycache__/
 *.py[cod]
 .git/
-src/
-app.py
+tests/
+data/
+.env
+.env.*
 Dockerfile
 docker-compose.yml
 .dockerignore
-pyproject.toml
-uv.lock
-.python-version
 LICENSE
 .claude/
 node_modules/
+PRODUCT.md
+DESIGN.md
