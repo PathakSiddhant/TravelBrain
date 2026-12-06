@@ -20,8 +20,7 @@ from src.config import settings
 
 @dataclass(frozen=True)
 class Credentials:
-    groq_api_key: str | None = None
-    database_url: str | None = None
+    gemini_api_key: str | None = None
 
 
 EMPTY = Credentials()
@@ -62,22 +61,15 @@ def use_credentials(credentials: Credentials | None):
 # Resolution
 # =========================
 
-def resolve_groq_api_key() -> str | None:
-    return get_credentials().groq_api_key or settings.GROQ_API_KEY
-
-
-def resolve_database_url() -> str | None:
-    url = get_credentials().database_url or settings.DATABASE_URL
-
-    return settings.normalize_database_url(url) if url else None
+def resolve_gemini_api_key() -> str | None:
+    return get_credentials().gemini_api_key or settings.GEMINI_API_KEY
 
 
 def require(*names: str) -> None:
     """Raise MissingCredentialsError listing whichever of these is absent."""
 
     resolvers = {
-        "GROQ_API_KEY": resolve_groq_api_key,
-        "DATABASE_URL": resolve_database_url,
+        "GEMINI_API_KEY": resolve_gemini_api_key,
     }
 
     missing = [name for name in names if not resolvers[name]()]
@@ -91,15 +83,10 @@ def require(*names: str) -> None:
 # =========================
 
 CREDENTIAL_LABELS = {
-    "GROQ_API_KEY": {
-        "label": "Groq API key",
-        "hint": "Powers every agent. Create one at console.groq.com/keys.",
-        "placeholder": "gsk_...",
-    },
-    "DATABASE_URL": {
-        "label": "PostgreSQL URL",
-        "hint": "Stores LangGraph conversation checkpoints.",
-        "placeholder": "postgresql://user:password@host:5432/dbname",
+    "GEMINI_API_KEY": {
+        "label": "Gemini API key",
+        "hint": "Powers every agent. Create one at aistudio.google.com/apikey.",
+        "placeholder": "AIza...",
     },
 }
 
@@ -113,14 +100,9 @@ def credential_status() -> dict:
     session = get_credentials()
 
     sources = {
-        "GROQ_API_KEY": (
-            "session" if session.groq_api_key
-            else "env" if settings.GROQ_API_KEY
-            else None
-        ),
-        "DATABASE_URL": (
-            "session" if session.database_url
-            else "env" if settings.DATABASE_URL
+        "GEMINI_API_KEY": (
+            "session" if session.gemini_api_key
+            else "env" if settings.GEMINI_API_KEY
             else None
         ),
     }

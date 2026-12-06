@@ -1,8 +1,8 @@
 """
 In-memory store for credentials a user typed into the settings panel.
 
-Deliberately NOT backed by Redis or PostgreSQL: these are live API keys and
-database URLs, and this store is the one place they exist on the server.
+Deliberately NOT backed by Redis or the SQLite file: these are live API keys,
+and this store is the one place they exist on the server.
 Keeping them in process memory means they are never written to disk, never
 replicated, and are gone when the process restarts.
 """
@@ -70,8 +70,7 @@ def get_credentials_for(session_id: str | None) -> Credentials | None:
 
 def store_credentials(
     session_id: str,
-    groq_api_key: str | None = None,
-    database_url: str | None = None,
+    gemini_api_key: str | None = None,
 ) -> Credentials:
     """
     Merge new values into the session. Passing None leaves a field
@@ -86,8 +85,7 @@ def store_credentials(
         existing = _sessions.get(session_id, {}).get("credentials", Credentials())
 
         credentials = Credentials(
-            groq_api_key=_merge(existing.groq_api_key, groq_api_key),
-            database_url=_merge(existing.database_url, database_url),
+            gemini_api_key=_merge(existing.gemini_api_key, gemini_api_key),
         )
 
         _sessions[session_id] = {

@@ -18,7 +18,7 @@ from src.api.sessions import (
     new_session_id,
     store_credentials,
 )
-from src.api.validation import check_database_url, check_groq_api_key
+from src.api.validation import check_gemini_api_key
 from src.clients import cache
 from src.config.session import (
     MissingCredentialsError,
@@ -79,8 +79,7 @@ class ConfigRequest(BaseModel):
     memory for this session only and are never echoed back.
     """
 
-    groq_api_key: str | None = None
-    database_url: str | None = None
+    gemini_api_key: str | None = None
 
 
 
@@ -126,25 +125,19 @@ async def read_config(request: Request):
 @app.post("/api/config")
 async def write_config(request: Request, body: ConfigRequest):
     """
-    Store credentials for this browser session. Each supplied value is
-    checked against the real service before being accepted.
+    Store the Gemini key for this browser session. It is checked against
+    Google before being accepted.
     """
 
     session_id = _session_id(request) or new_session_id()
 
     errors = {}
 
-    groq_key = (body.groq_api_key or "").strip()
-    if groq_key:
-        ok, detail = check_groq_api_key(groq_key)
+    gemini_key = (body.gemini_api_key or "").strip()
+    if gemini_key:
+        ok, detail = check_gemini_api_key(gemini_key)
         if not ok:
-            errors["groq_api_key"] = detail
-
-    database_url = (body.database_url or "").strip()
-    if database_url:
-        ok, detail = check_database_url(database_url)
-        if not ok:
-            errors["database_url"] = detail
+            errors["gemini_api_key"] = detail
 
     if errors:
         response = JSONResponse(
@@ -156,8 +149,7 @@ async def write_config(request: Request, body: ConfigRequest):
 
     credentials = store_credentials(
         session_id,
-        groq_api_key=body.groq_api_key,
-        database_url=body.database_url,
+        gemini_api_key=body.gemini_api_key,
     )
 
     with use_credentials(credentials):

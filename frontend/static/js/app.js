@@ -249,13 +249,11 @@
   }
 
   var FIELD_BY_NAME = {
-    GROQ_API_KEY: "groq_api_key",
-    DATABASE_URL: "database_url"
+    GEMINI_API_KEY: "gemini_api_key"
   };
 
   var NAME_BY_FIELD = {
-    groq_api_key: "GROQ_API_KEY",
-    database_url: "DATABASE_URL"
+    gemini_api_key: "GEMINI_API_KEY"
   };
 
   function openSettings() {
