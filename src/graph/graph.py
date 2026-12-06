@@ -10,7 +10,6 @@ from src.agents.hotel_agent import hotel_agent
 from src.agents.itinerary_agent import itinerary_agent
 from src.agents.weather_agent import weather_agent
 from src.clients.checkpointer import get_checkpointer
-from src.config.session import require, resolve_database_url
 from src.graph.state import TravelState
 
 
@@ -35,17 +34,8 @@ def build_graph() -> StateGraph:
     return graph
 
 
-@lru_cache(maxsize=4)
-def _compiled_graph(database_url: str):
-    return build_graph().compile(checkpointer=get_checkpointer(database_url))
-
-
+@lru_cache(maxsize=1)
 def get_travel_graph():
-    """
-    Compile the graph against whichever database the current session
-    resolves to. One compiled graph is cached per distinct URL.
-    """
+    """Compile the graph once, against the local SQLite checkpointer."""
 
-    require("DATABASE_URL")
-
-    return _compiled_graph(resolve_database_url())
+    return build_graph().compile(checkpointer=get_checkpointer())
