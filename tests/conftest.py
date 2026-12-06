@@ -54,6 +54,15 @@ class FakeLLM:
         return AIMessage(content=ITINERARY_TEXT)
 
 
+@pytest.fixture(autouse=True)
+def _fresh_rate_limit():
+    from src.api import limits
+
+    limits.reset()
+    yield
+    limits.reset()
+
+
 @pytest.fixture(scope="session")
 def db_path():
     return _TMP / "test.db"
