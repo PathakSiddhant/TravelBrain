@@ -17,6 +17,9 @@ _TMP = Path(tempfile.mkdtemp(prefix="travelbrain-tests-"))
 os.environ["TRAVELBRAIN_DB_PATH"] = str(_TMP / "test.db")
 os.environ["GEMINI_API_KEY"] = "test-key"
 os.environ["REDIS_URL"] = ""
+# Pin everything a developer might have in .env, so the tests never depend on it.
+for _name in ("TRAVELBRAIN_DEMO", "TAVILY_API_KEY", "AVIATIONSTACK_API_KEY", "OPENWEATHER_API_KEY", "GOOGLE_API_KEY"):
+    os.environ[_name] = ""
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
