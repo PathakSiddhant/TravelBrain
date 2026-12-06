@@ -1,0 +1,25 @@
+/* Print only the plan, as a clean document. */
+
+@page { margin: 16mm; }
+
+body { background: #fff; color: #000; font-size: 11pt; }
+
+.nav, .footer, .stack, .rail, .composer, .toast, dialog, .skip, #home, .earlier, .trip-credit { display: none !important; }
+
+.workspace { display: block !important; padding: 0; }
+.stage { max-width: none; }
+
+.trip-hero { min-height: 0; padding: 0 0 8mm; background: none; border-radius: 0; }
+.trip-hero img, .trip-hero::after { display: none; }
+.trip-hero h1, .trip-hero[data-photo="on"] h1 { color: #000; font-size: 28pt; }
+.trip-hero p, .trip-hero[data-photo="on"] p { color: #333; }
+
+.plan-sec { padding-block: 6mm; animation: none; break-inside: avoid-page; }
+.plan-sec + .plan-sec { border-top: 1px solid #bbb; }
+.sec-ico { display: none; }
+.md, .md strong, .sec-summary .md > p:first-child, .day-n strong { color: #000; }
+.md ul > li::before { background: #000; }
+.md ol > li::before { color: #000; }
+.md th { background: #eee; color: #000; }
+.budget-bar { display: none; }
+a { color: #000; text-decoration: none; }
